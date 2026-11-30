@@ -114,7 +114,7 @@ jobs:
 
       - name: Autobuild compiled language
         if: matrix.build-mode == 'autobuild' && steps.scope.outputs.run == 'true'
-        uses: github/codeql-action/autobuild@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee # v4.39.0
+        uses: github/codeql-action/autobuild@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
 
       - name: Analyze
         if: steps.scope.outputs.run == 'true'
