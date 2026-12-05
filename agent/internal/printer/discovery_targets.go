@@ -76,13 +76,6 @@ func uint32ToIP(n uint32) net.IP {
 	return net.IPv4(byte(n>>24), byte(n>>16), byte(n>>8), byte(n))
 }
 
-// privateDiscoveryTargets fairly schedules every local subnet. Wide networks
-// are bounded to the local /24 rather than the first /24 of a /8 or /16.
-func privateDiscoveryTargets(subnets []*net.IPNet) []string {
-	targets, _ := privateDiscoveryTargetsWithBudget(subnets, maxAutomaticDiscoveryTargets)
-	return targets
-}
-
 // privateDiscoveryTargetsWithBudget round-robins subnets to avoid starving all
 // but the first interface when a budget is reached. Each subnet is canonicalized
 // to its network address before deduplicating overlapping local interfaces.
