@@ -158,8 +158,8 @@ func (g *RuntimeGuard) ApplyBundle(raw []byte, expectedDBUUID string, now time.T
 	if err != nil {
 		if clockAdvanced {
 			if persistErr := g.persistStateLocked(); persistErr != nil {
-			log.Printf("[license] failed to persist license state: %v", persistErr)
-		}
+				log.Printf("[license] failed to persist license state: %v", persistErr)
+			}
 		}
 		return nil, false, err
 	}
@@ -168,8 +168,8 @@ func (g *RuntimeGuard) ApplyBundle(raw []byte, expectedDBUUID string, now time.T
 	if g.revoked && claims.Rev <= g.revokedRev {
 		if clockAdvanced {
 			if persistErr := g.persistStateLocked(); persistErr != nil {
-			log.Printf("[license] failed to persist license state: %v", persistErr)
-		}
+				log.Printf("[license] failed to persist license state: %v", persistErr)
+			}
 		}
 		return nil, false, ErrLicenseRevoked
 	}
@@ -196,8 +196,8 @@ func (g *RuntimeGuard) ApplyBundle(raw []byte, expectedDBUUID string, now time.T
 	g.activeGraceAt = grace
 	g.lastBundle = append(json.RawMessage(nil), raw...)
 	if persistErr := g.persistStateLocked(); persistErr != nil {
-			log.Printf("[license] failed to persist license state: %v", persistErr)
-		}
+		log.Printf("[license] failed to persist license state: %v", persistErr)
+	}
 	ret := copiedClaims
 	if len(copiedClaims.Features) > 0 {
 		ret.Features = append([]string(nil), copiedClaims.Features...)
@@ -235,8 +235,8 @@ func (g *RuntimeGuard) CheckPrintAllowed(now time.Time) error {
 		g.highestSeenUnix = nowUnix
 		if g.persistedSeenUnix == 0 || nowUnix-g.persistedSeenUnix >= clockPersistIntervalSec {
 			if persistErr := g.persistStateLocked(); persistErr != nil {
-			log.Printf("[license] failed to persist license state: %v", persistErr)
-		}
+				log.Printf("[license] failed to persist license state: %v", persistErr)
+			}
 		}
 	}
 	if g.revoked {

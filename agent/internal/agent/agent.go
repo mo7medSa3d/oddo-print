@@ -199,10 +199,10 @@ type Agent struct {
 	// printersMu protects printers and printerConfigs: the async discovery
 	// goroutine and Discover/RegisterManual mutate them while heartbeat
 	// payloads and job dispatch read them concurrently.
-	printersMu           sync.RWMutex
-	printers             map[string]printer.Printer
-	printerConfigs       map[string]config.PrinterConfig
-	printerAliases       map[string]string
+	printersMu            sync.RWMutex
+	printers              map[string]printer.Printer
+	printerConfigs        map[string]config.PrinterConfig
+	printerAliases        map[string]string
 	odooDisabledPrinters  map[string]struct{}
 	lastPrivatePrinterIDs map[string]struct{}
 	// retiredPrinters is not executable inventory. It retains the exact old
@@ -2344,7 +2344,7 @@ func (a *Agent) printerStatusPayloadWithSharingResult(sharing localPrinterVisibi
 			continue
 		}
 		if !printer.ValidGatewayPrinterID(id) {
-				invalidIDs++
+			invalidIDs++
 			continue
 		}
 		c := printer.ClassifyDeviceInfo(printer.DeviceInfo{

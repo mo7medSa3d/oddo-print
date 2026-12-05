@@ -715,6 +715,7 @@ jobs:
           name: Yaseir-Manager-Windows-NSIS
           path: src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Yaseir Print Manager_*-setup.exe
           if-no-files-found: error
+          retention-days: 7
           compression-level: 0
       - name: Upload untrusted Windows installer for internal testing
         if: success() && env.YASEIR_TRUSTED_RELEASE_SIGNING != 'true'
@@ -723,12 +724,14 @@ jobs:
           name: Yaseir-Manager-Windows-NSIS-UNTRUSTED-TEST-ONLY
           path: src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Yaseir Print Manager_*-setup.exe
           if-no-files-found: error
+          retention-days: 7
           compression-level: 0
       # If the install/smoke/uninstall acceptance above fails, the built
       # installer is still useful for diagnosis. Publish it under a clearly
       # distinct name so nothing can mistake it for an acceptance-verified build.
       - name: Upload unverified Windows installer for diagnostics
         if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Yaseir-Manager-Windows-NSIS-UNVERIFIED-DIAGNOSTIC

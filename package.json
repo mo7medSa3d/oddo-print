@@ -27,6 +27,7 @@
     "desktop:linux:deps": "bash scripts/setup-tauri-linux.sh --check",
     "desktop:linux:deps:install": "bash scripts/setup-tauri-linux.sh --install",
     "test:unit": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.mts",
     "test:coverage": "vitest run --coverage",
     "test:odoo:static": "python3 -m unittest discover -s tests -p 'test_*.py'",
     "build": "next build --webpack",

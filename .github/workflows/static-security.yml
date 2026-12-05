@@ -135,12 +135,16 @@ jobs:
 
       - name: Retain CodeQL SARIF report
         if: ${{ !cancelled() && steps.scope.outputs.run == 'true' }}
+        # The SARIF gate above already failed closed on findings; artifact
+        # retention is evidence only and must not redden the job when the
+        # account artifact quota is temporarily exhausted.
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: codeql-${{ matrix.language }}
           path: ${{ steps.analyze.outputs.sarif-output }}
-          if-no-files-found: error
-          retention-days: 14
+          if-no-files-found: warn
+          retention-days: 3
 
   dependency-review:
     name: Dependency Review

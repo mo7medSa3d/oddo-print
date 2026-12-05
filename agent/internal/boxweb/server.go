@@ -32,11 +32,11 @@ var uiHTML []byte
 // Options configures the embedded local setup web portal used on headless
 // Linux / Raspberry Pi appliances.
 type Options struct {
-	Addr         string
-	ConfigPath   string
-	PinFilePath  string
-	GetAgent     func() *agent.Agent
-	OnPaired     func()
+	Addr        string
+	ConfigPath  string
+	PinFilePath string
+	GetAgent    func() *agent.Agent
+	OnPaired    func()
 }
 
 const (

@@ -23,6 +23,23 @@ f9d6467b22df28203cefadb916f8a4acd9df0681:tests/password-auth-migration.integrati
 5bc060f79de4e1f72c7f1d360b3e6559cbed65a9:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:266
 5bc060f79de4e1f72c7f1d360b3e6559cbed65a9:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:285
 
+# Same public Alpine signing-key SHA-256 hashes, reintroduced by the
+# squashed initial commit 62a0297 (identical file/lines, new commit prefix).
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:38
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:57
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:76
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:95
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:114
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:133
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:152
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:171
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:190
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:209
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:228
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:247
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:266
+62a0297532f4ab6fb5d0dfa1f7fcd7ed9cbfaf15:docs/runtime-hardening/alpine-security-artifacts.json:generic-api-key:285
+
 # Fixed synthetic RFC 6455 handshake key used solely in a malformed-upgrade test.
 5bc060f79de4e1f72c7f1d360b3e6559cbed65a9:tests/ws-shutdown-drain.integration.test.ts:generic-api-key:35
 
