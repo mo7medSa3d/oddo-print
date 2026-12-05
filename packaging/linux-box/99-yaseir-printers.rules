@@ -1,0 +1,4 @@
+# Persistent symlinks and lp-group permissions for USB thermal & label printers
+# so device paths never shift between /dev/usb/lp0 and /dev/usb/lp1 across reboots.
+SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="?*", ATTRS{idProduct}=="?*", ATTRS{serial}=="?*", GROUP="lp", MODE="0660", SYMLINK+="yaseir-usb-$attr{idVendor}-$attr{idProduct}-$attr{serial}"
+SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{idVendor}=="?*", ATTRS{idProduct}=="?*", ATTRS{serial}!="?*", GROUP="lp", MODE="0660", SYMLINK+="yaseir-usb-$attr{idVendor}-$attr{idProduct}"

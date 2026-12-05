@@ -1,0 +1,1418 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yaseir Print Box | إعداد جهاز الطباعة</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('yaseir_box_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --primary: #0953DE;
+      --primary-hover: #0744B5;
+      --primary-soft: rgba(9, 83, 222, 0.08);
+      --ok-bg: #ECFDF5;
+      --ok-ink: #047857;
+      --ok-border: #A7F3D0;
+      --warn-bg: #FFFBEB;
+      --warn-ink: #B45309;
+      --warn-border: #FDE68A;
+      --err-bg: #FEF2F2;
+      --err-ink: #B91C1C;
+      --err-border: #FECACA;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --text-heading: 1.125rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0E1116;
+      --surface: #161B22;
+      --surface-subtle: #1C232D;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #2A3340;
+      --border-strong: #3B4656;
+      --primary: #3B82F6;
+      --primary-hover: #2563EB;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-ink: #34D399;
+      --ok-border: rgba(52, 211, 153, 0.32);
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-ink: #FBBF24;
+      --warn-border: rgba(251, 191, 36, 0.32);
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --err-ink: #FCA5A5;
+      --err-border: rgba(248, 113, 113, 0.32);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: var(--text-body);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    html[dir="rtl"] body { line-height: 1.7; }
+    html[dir="ltr"] body { line-height: 1.5; }
+    html[dir="rtl"] h1,
+    html[dir="rtl"] h2,
+    html[dir="rtl"] h3 { letter-spacing: 0; }
+    html[dir="ltr"] h1 { letter-spacing: -0.02em; }
+
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      inset-inline-start: 16px;
+      top: -64px;
+      z-index: 100;
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      text-decoration: none;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: top 180ms var(--ease);
+    }
+    .skip-link:focus-visible { top: 12px; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .ltr-data {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .host-meta {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 320px;
+      display: block;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Status pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+    .pill.err { background: var(--err-bg); color: var(--err-ink); border-color: var(--err-border); }
+
+    /* Stepper */
+    .stepper {
+      list-style: none;
+      margin: 0 0 24px;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+    }
+    .step-item.is-active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .step-item.is-done {
+      border-color: var(--ok-border);
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease);
+    }
+    .step-item.is-active .step-num {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .step-item.is-done .step-num {
+      background: var(--ok-ink);
+      border-color: var(--ok-ink);
+      color: #FFFFFF;
+    }
+    .step-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .step-item.is-active .step-label,
+    .step-item.is-done .step-label {
+      color: var(--ink);
+    }
+
+    /* Banners */
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-size: var(--text-sm);
+      margin-top: 12px;
+    }
+    .banner[hidden] { display: none; }
+    .banner-top { margin-top: 0; margin-bottom: 20px; }
+    .banner-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .banner-icon { flex-shrink: 0; margin-top: 2px; }
+    .banner.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
+    .banner.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+    .banner.err { background: var(--err-bg); color: var(--err-ink); border-color: var(--err-border); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 180ms var(--ease), opacity 180ms var(--ease);
+    }
+    .card[hidden] { display: none; }
+    .card.is-locked { opacity: 0.72; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    h2 {
+      font-size: var(--text-heading);
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+    .card-desc {
+      margin: 0 0 16px;
+      font-size: var(--text-body);
+      color: var(--muted);
+      max-width: 65ch;
+    }
+
+    /* Forms & Inputs */
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .hint {
+      display: block;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .inline-form {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+    .inline-form input { flex: 1 1 200px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--text-body);
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+    }
+    input::placeholder { color: var(--muted); opacity: 0.75; }
+    input:hover:not(:disabled) { border-color: var(--primary); }
+    input:disabled { opacity: 0.6; cursor: not-allowed; }
+    .input-code {
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+    }
+
+    /* Buttons */
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: var(--text-body);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 140ms var(--ease);
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button.secondary {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    button.secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    button.icon-btn {
+      min-width: 44px;
+      padding: 10px;
+    }
+    button.btn-sm {
+      font-size: var(--text-sm);
+      padding: 8px 12px;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Paired summary strip */
+    .paired-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      font-size: var(--text-sm);
+    }
+    .paired-summary[hidden] { display: none; }
+    .meta-kv { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .meta-k { color: var(--muted); font-size: var(--text-sm); }
+    .meta-v { color: var(--ink); font-weight: 600; word-break: break-all; }
+
+    /* Table */
+    .table-wrap { width: 100%; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-body);
+    }
+    th, td {
+      text-align: start;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-subtle);
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    .printer-name { font-weight: 600; color: var(--ink); display: block; }
+    .printer-endpoint { color: var(--muted); display: block; margin-top: 2px; word-break: break-all; }
+    .actions-cell {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Skeleton loading */
+    .skeleton-line {
+      height: 14px;
+      border-radius: 6px;
+      background: var(--border);
+      opacity: 0.65;
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+    .skeleton-line.short { width: 55%; margin-top: 8px; height: 12px; }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.85; }
+    }
+
+    /* Empty & Locked States */
+    .state-box {
+      padding: 28px 16px;
+      text-align: center;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+    }
+    .state-box[hidden] { display: none; }
+    .state-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+    .state-title {
+      margin: 0 0 6px;
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .state-text {
+      margin: 0 auto 16px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      max-width: 46ch;
+    }
+
+    /* Mobile responsive (390px safe, zero horizontal overflow) */
+    @media (max-width: 680px) {
+      .shell { padding: 0 14px 36px; }
+      .topbar-inner { padding: 10px 14px; }
+      .host-meta { max-width: 210px; }
+      .stepper { grid-template-columns: 1fr; gap: 8px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+      .inline-form button { width: 100%; }
+
+      /* Transform table rows into clean stacked cards */
+      table, thead, tbody, tr, td { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        margin-bottom: 12px;
+        background: var(--surface-subtle);
+      }
+      tbody tr:last-child { margin-bottom: 0; }
+      tbody td {
+        border-bottom: 1px solid var(--border);
+        padding: 8px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      tbody td:first-child {
+        display: block;
+        padding-top: 0;
+      }
+      tbody td:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+        display: block;
+      }
+      tbody td[data-label]::before {
+        content: attr(data-label);
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      tbody td:first-child::before,
+      tbody td:last-child::before { display: none; }
+      .actions-cell { width: 100%; margin-top: 4px; }
+      .actions-cell button { flex: 1 1 calc(50% - 4px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">تخطي إلى المحتوى الرئيسي</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9V4h12v5" />
+            <rect x="3" y="9" width="18" height="9" rx="2" />
+            <path d="M7 15h10v5H7z" fill="currentColor" fill-opacity="0.18" />
+            <circle cx="17.5" cy="12.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Yaseir Print Box</h1>
+          <span class="host-meta ltr-data" id="hostInfo">...</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="statusBadge" class="pill" aria-live="polite">
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span id="statusBadgeText">...</span>
+        </span>
+        <button class="secondary icon-btn" id="themeBtn" type="button" aria-label="تبديل المظهر">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
+        </button>
+        <button class="secondary btn-sm" id="langBtn" type="button">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <div id="liveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <div id="offlineBanner" class="banner banner-top err" role="alert" hidden>
+      <div class="banner-body">
+        <svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4M12 16h.01" />
+        </svg>
+        <span id="offlineBannerText"></span>
+      </div>
+      <button class="secondary btn-sm" id="retryBtn" type="button" data-i18n="retry">إعادة المحاولة</button>
+    </div>
+
+    <nav aria-label="خطوات الإعداد" id="stepperNav">
+      <ol class="stepper">
+        <li class="step-item is-active" id="step1" aria-current="step">
+          <span class="step-num" id="step1Num">1</span>
+          <span class="step-label" data-i18n="step1">فتح القفل بالرمز</span>
+        </li>
+        <li class="step-item" id="step2">
+          <span class="step-num" id="step2Num">2</span>
+          <span class="step-label" data-i18n="step2">ربط الجهاز مع أودو</span>
+        </li>
+        <li class="step-item" id="step3">
+          <span class="step-num" id="step3Num">3</span>
+          <span class="step-label" data-i18n="step3">اكتشاف ومشاركة الطابعات</span>
+        </li>
+      </ol>
+    </nav>
+
+    <section class="card" id="pinCard" aria-labelledby="pinHeading">
+      <div class="card-head">
+        <h2 id="pinHeading" data-i18n="pinTitle">رمز الأمان (Box PIN)</h2>
+      </div>
+      <p class="card-desc" data-i18n="pinDesc">أدخل رمز الأمان المكون من 6 أرقام المطبوع على الجهاز أو المحفوظ في المسار المحلي لفتح إعدادات الصندوق.</p>
+      <form id="pinForm" novalidate>
+        <div class="field">
+          <label for="pinInput" data-i18n="pinLabel">رمز الأمان</label>
+          <div class="inline-form">
+            <input id="pinInput" class="ltr-data" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="16" placeholder="000000" required />
+            <button id="pinBtn" type="submit" data-i18n="unlock">دخول</button>
+          </div>
+          <span class="hint"><span data-i18n="pinPathPrefix">المسار على الجهاز:</span> <span class="mono">/var/lib/yaseir/box-pin</span></span>
+        </div>
+      </form>
+      <div id="pinMsg" class="banner" role="alert" hidden></div>
+    </section>
+
+    <section class="card" id="pairCard" aria-labelledby="pairHeading">
+      <div class="card-head">
+        <h2 id="pairHeading" data-i18n="pairTitle">ربط الجهاز مع أودو</h2>
+      </div>
+      <div id="pairedSummary" class="paired-summary" hidden>
+        <div class="meta-kv">
+          <span class="meta-k" data-i18n="connectedServer">سيرفر أودو المتصل</span>
+          <span class="meta-v ltr-data" id="summaryServer">-</span>
+        </div>
+        <div class="meta-kv">
+          <span class="meta-k" data-i18n="agentIdLabel">معرف الجهاز</span>
+          <span class="meta-v mono" id="summaryAgent">-</span>
+        </div>
+      </div>
+      <form id="pairForm" novalidate>
+        <div class="grid-2">
+          <div class="field">
+            <label for="serverUrl" data-i18n="serverLabel">رابط سيرفر أودو</label>
+            <input id="serverUrl" class="ltr-data" type="url" dir="ltr" placeholder="https://erp.example.com" required />
+          </div>
+          <div class="field">
+            <label for="pairCode" data-i18n="codeLabel">كود الربط (6 حروف)</label>
+            <input id="pairCode" class="ltr-data input-code" type="text" dir="ltr" maxlength="6" placeholder="A2B3C4" autocomplete="off" required />
+          </div>
+        </div>
+        <button id="pairBtn" type="submit" data-i18n="pairBtn">ربط الآن</button>
+      </form>
+      <div id="pairMsg" class="banner" role="status" hidden></div>
+    </section>
+
+    <section class="card" id="printersCard" aria-labelledby="printersHeading">
+      <div class="card-head">
+        <h2 id="printersHeading" data-i18n="printersTitle">الطابعات المتصلة</h2>
+        <button class="secondary" id="discoverBtn" type="button" data-i18n="discoverBtn">بحث عن الطابعات</button>
+      </div>
+
+      <div id="printersLockedState" class="state-box" hidden>
+        <div class="state-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+        </div>
+        <p class="state-title" data-i18n="lockedTitle">الإعدادات مقفلة</p>
+        <p class="state-text" data-i18n="lockedDesc">أدخل رمز الأمان أعلاه لعرض الطابعات المتصلة ومشاركتها مع أودو.</p>
+      </div>
+
+      <div id="printersEmptyState" class="state-box" hidden>
+        <div class="state-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9V4h12v5" />
+            <rect x="3" y="9" width="18" height="9" rx="2" />
+            <path d="M7 15h10v5H7z" />
+          </svg>
+        </div>
+        <p class="state-title" id="emptyTitle" data-i18n="noPrintersTitle">لا توجد طابعات مكتشفة بعد</p>
+        <p class="state-text" id="emptyDesc" data-i18n="noPrintersDesc">تأكد من توصيل طابعة USB أو الشبكة ثم اضغط على بحث عن الطابعات.</p>
+        <button id="emptyDiscoverBtn" type="button" data-i18n="discoverBtn">بحث عن الطابعات</button>
+      </div>
+
+      <div id="printersTableWrap" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colName">الطابعة</th>
+              <th data-i18n="colType">النوع</th>
+              <th data-i18n="colStatus">الحالة</th>
+              <th data-i18n="colOdoo">أودو</th>
+              <th data-i18n="colAction">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="printerRows"></tbody>
+        </table>
+      </div>
+
+      <div id="printersMsg" class="banner" role="status" hidden></div>
+    </section>
+  </main>
+
+  <script>
+    const I18N = {
+      ar: {
+        dir: 'rtl',
+        docTitle: 'Yaseir Print Box | إعداد جهاز الطباعة',
+        btn: 'English',
+        skipToContent: 'تخطي إلى المحتوى الرئيسي',
+        stepperAria: 'خطوات الإعداد',
+        themeToDark: 'تفعيل الوضع الداكن',
+        themeToLight: 'تفعيل الوضع الفاتح',
+        step1: 'فتح القفل بالرمز',
+        step2: 'ربط الجهاز مع أودو',
+        step3: 'اكتشاف ومشاركة الطابعات',
+        pinTitle: 'رمز الأمان (Box PIN)',
+        pinDesc: 'أدخل رمز الأمان المكون من 6 أرقام المطبوع على الجهاز أو المحفوظ في المسار المحلي لفتح إعدادات الصندوق.',
+        pinLabel: 'رمز الأمان',
+        pinPathPrefix: 'المسار على الجهاز:',
+        unlock: 'دخول',
+        unlocking: 'جاري التحقق...',
+        pinRequired: 'يرجى إدخال رمز الأمان أولاً.',
+        pinBad: 'رمز الأمان غير صحيح. تحقق من الرقم المطبوع على الجهاز أو في /var/lib/yaseir/box-pin.',
+        pinRateLimited: 'تم تجاوز عدد المحاولات المسموح به. انتظر {sec} ثانية قبل المحاولة مرة أخرى.',
+        pinRateLimitedReady: 'انتهت مدة الانتظار. يمكنك المحاولة مرة أخرى الآن.',
+        pairTitle: 'ربط الجهاز مع أودو',
+        connectedServer: 'سيرفر أودو المتصل',
+        agentIdLabel: 'معرف الجهاز',
+        serverLabel: 'رابط سيرفر أودو',
+        codeLabel: 'كود الربط (6 حروف)',
+        pairBtn: 'ربط الآن',
+        pairing: 'جاري الربط...',
+        pairFieldsRequired: 'أدخل رابط سيرفر أودو وكود الربط المكون من 6 حروف.',
+        pairOk: 'تم الربط بنجاح! جاري تحديث حالة الاتصال تلقائياً...',
+        printersTitle: 'الطابعات المتصلة',
+        discoverBtn: 'بحث عن الطابعات',
+        discovering: 'جاري البحث...',
+        lockedTitle: 'الإعدادات مقفلة',
+        lockedDesc: 'أدخل رمز الأمان أعلاه لعرض الطابعات المتصلة ومشاركتها مع أودو.',
+        noPrintersTitle: 'لا توجد طابعات مكتشفة بعد',
+        noPrintersDesc: 'تأكد من توصيل طابعة USB أو الشبكة ثم اضغط على بحث عن الطابعات.',
+        pairFirstTitle: 'اربط الجهاز مع أودو أولاً',
+        pairFirstDesc: 'أكمل خطوة ربط أودو أعلاه لتفعيل اكتشاف الطابعات ومشاركتها.',
+        colName: 'الطابعة',
+        colType: 'النوع',
+        colStatus: 'الحالة',
+        colOdoo: 'أودو',
+        colAction: 'إجراء',
+        paired: 'مربوط وجاهز',
+        unpaired: 'غير مربوط',
+        offline: 'غير متصل',
+        offlineBanner: 'تعذر الوصول إلى جهاز الطباعة. تحقق من تشغيل الجهاز والاتصال بالشبكة المحلية.',
+        retry: 'إعادة المحاولة',
+        share: 'مشاركة',
+        unshare: 'إلغاء المشاركة',
+        saving: 'جاري الحفظ...',
+        test: 'تجربة طباعة',
+        testing: 'جاري الإرسال...',
+        testOk: 'تم إرسال صفحة التجربة بنجاح.',
+        shareOk: 'تم تحديث مشاركة الطابعة بنجاح.',
+        discoverOk: 'تم تحديث قائمة الطابعات.',
+        statusOnline: 'متصلة',
+        statusOffline: 'غير متصلة',
+        statusUnknown: 'غير معروف',
+        odooOn: 'مشتركة',
+        odooOff: 'متوقفة'
+      },
+      en: {
+        dir: 'ltr',
+        docTitle: 'Yaseir Print Box | Appliance Setup',
+        btn: 'العربية',
+        skipToContent: 'Skip to main content',
+        stepperAria: 'Setup steps',
+        themeToDark: 'Switch to dark theme',
+        themeToLight: 'Switch to light theme',
+        step1: 'Unlock PIN',
+        step2: 'Pair with Odoo',
+        step3: 'Discover & Share Printers',
+        pinTitle: 'Security PIN',
+        pinDesc: 'Enter the 6-digit PIN printed on the appliance or saved locally to unlock configuration.',
+        pinLabel: 'Box PIN',
+        pinPathPrefix: 'Path on appliance:',
+        unlock: 'Unlock',
+        unlocking: 'Verifying...',
+        pinRequired: 'Please enter the Box PIN first.',
+        pinBad: 'Invalid Box PIN. Check the label on the device or /var/lib/yaseir/box-pin.',
+        pinRateLimited: 'Too many invalid PIN attempts. Wait {sec}s before trying again.',
+        pinRateLimitedReady: 'Cooldown finished. You can try entering the PIN again.',
+        pairTitle: 'Pair with Odoo',
+        connectedServer: 'Connected Odoo server',
+        agentIdLabel: 'Agent ID',
+        serverLabel: 'Odoo Server URL',
+        codeLabel: 'Pairing Code (6 characters)',
+        pairBtn: 'Pair Now',
+        pairing: 'Pairing...',
+        pairFieldsRequired: 'Enter both the Odoo server URL and the 6-character pairing code.',
+        pairOk: 'Paired successfully! Refreshing connection status...',
+        printersTitle: 'Connected Printers',
+        discoverBtn: 'Discover Printers',
+        discovering: 'Discovering...',
+        lockedTitle: 'Setup is locked',
+        lockedDesc: 'Enter the Box PIN above to view connected printers and share them with Odoo.',
+        noPrintersTitle: 'No printers discovered yet',
+        noPrintersDesc: 'Connect a USB or network printer, then select Discover Printers.',
+        pairFirstTitle: 'Pair with Odoo first',
+        pairFirstDesc: 'Complete the Odoo pairing step above before discovering and sharing printers.',
+        colName: 'Printer',
+        colType: 'Transport',
+        colStatus: 'Status',
+        colOdoo: 'Odoo',
+        colAction: 'Action',
+        paired: 'Paired & Ready',
+        unpaired: 'Unpaired',
+        offline: 'Offline',
+        offlineBanner: 'Cannot reach the Print Box. Verify the appliance is powered on and reachable on your local network.',
+        retry: 'Retry',
+        share: 'Share',
+        unshare: 'Unshare',
+        saving: 'Saving...',
+        test: 'Test Print',
+        testing: 'Sending...',
+        testOk: 'Test page sent successfully.',
+        shareOk: 'Printer sharing updated.',
+        discoverOk: 'Printer list updated.',
+        statusOnline: 'Online',
+        statusOffline: 'Offline',
+        statusUnknown: 'Unknown',
+        odooOn: 'Shared',
+        odooOff: 'Hidden'
+      }
+    };
+
+    const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+
+    let lang = (function () {
+      try {
+        const saved = localStorage.getItem('yaseir_box_lang');
+        return saved === 'en' ? 'en' : 'ar';
+      } catch (_) { return 'ar'; }
+    })();
+
+    let pin = (function () {
+      try { return sessionStorage.getItem('yaseir_box_pin') || ''; }
+      catch (_) { return ''; }
+    })();
+
+    const state = {
+      unlocked: false,
+      paired: false,
+      offline: false,
+      loadingPrinters: false,
+      serverUrl: '',
+      agentId: '',
+      printers: [],
+      retryTimer: null,
+      retryRemaining: 0
+    };
+
+    function t(key, vars) {
+      let str = (I18N[lang] && I18N[lang][key]) || key;
+      if (vars) {
+        Object.keys(vars).forEach(k => { str = str.replace('{' + k + '}', vars[k]); });
+      }
+      return str;
+    }
+
+    function announce(text) {
+      const live = document.getElementById('liveRegion');
+      live.textContent = '';
+      if (text) {
+        requestAnimationFrame(() => { live.textContent = text; });
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function getTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    }
+
+    function syncThemeUI() {
+      const dark = getTheme() === 'dark';
+      document.getElementById('themeIconSun').hidden = !dark;
+      document.getElementById('themeIconMoon').hidden = dark;
+      const btn = document.getElementById('themeBtn');
+      btn.setAttribute('aria-label', dark ? t('themeToLight') : t('themeToDark'));
+      btn.setAttribute('aria-pressed', String(dark));
+    }
+
+    function toggleTheme() {
+      const next = getTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('yaseir_box_theme', next); } catch (_) {}
+      syncThemeUI();
+    }
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = I18N[lang].dir;
+      document.title = I18N[lang].docTitle;
+      document.getElementById('langBtn').textContent = I18N[lang].btn;
+      document.getElementById('stepperNav').setAttribute('aria-label', t('stepperAria'));
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      syncThemeUI();
+      updateStatusBadge();
+      updateStepper();
+      renderPrintersSection();
+      if (state.offline) {
+        document.getElementById('offlineBannerText').textContent = t('offlineBanner');
+      }
+      if (state.retryRemaining > 0) {
+        setBanner('pinMsg', t('pinRateLimited', { sec: state.retryRemaining }), 'warn');
+      }
+    }
+
+    function setBanner(id, text, kind) {
+      const el = document.getElementById(id);
+      if (!text) {
+        el.hidden = true;
+        el.textContent = '';
+        el.className = 'banner';
+        return;
+      }
+      el.hidden = false;
+      el.className = 'banner ' + (kind || 'err');
+      el.textContent = text;
+      announce(text);
+    }
+
+    function setOffline(isOffline) {
+      state.offline = isOffline;
+      const banner = document.getElementById('offlineBanner');
+      banner.hidden = !isOffline;
+      if (isOffline) {
+        document.getElementById('offlineBannerText').textContent = t('offlineBanner');
+        announce(t('offlineBanner'));
+      }
+      updateStatusBadge();
+    }
+
+    function updateStatusBadge() {
+      const badge = document.getElementById('statusBadge');
+      const text = document.getElementById('statusBadgeText');
+      if (state.offline) {
+        badge.className = 'pill err';
+        text.textContent = t('offline');
+        return;
+      }
+      if (state.paired) {
+        badge.className = 'pill ok';
+        text.textContent = t('paired');
+      } else {
+        badge.className = 'pill warn';
+        text.textContent = t('unpaired');
+      }
+    }
+
+    function updateStepper() {
+      const s1 = document.getElementById('step1');
+      const s2 = document.getElementById('step2');
+      const s3 = document.getElementById('step3');
+      const hasShared = state.printers.some(p => p.availableToOdoo !== false);
+
+      const states = [
+        state.unlocked ? 'done' : 'active',
+        !state.unlocked ? 'pending' : (state.paired ? 'done' : 'active'),
+        (!state.unlocked || !state.paired) ? 'pending' : (hasShared ? 'done' : 'active')
+      ];
+
+      [s1, s2, s3].forEach((el, idx) => {
+        const st = states[idx];
+        el.className = 'step-item' + (st === 'active' ? ' is-active' : st === 'done' ? ' is-done' : '');
+        if (st === 'active') el.setAttribute('aria-current', 'step');
+        else el.removeAttribute('aria-current');
+        const num = document.getElementById('step' + (idx + 1) + 'Num');
+        num.innerHTML = st === 'done' ? CHECK_SVG : String(idx + 1);
+      });
+    }
+
+    function syncLockState() {
+      document.getElementById('pinCard').hidden = state.unlocked;
+      const pairCard = document.getElementById('pairCard');
+      const printersCard = document.getElementById('printersCard');
+      pairCard.classList.toggle('is-locked', !state.unlocked);
+      printersCard.classList.toggle('is-locked', !state.unlocked);
+
+      document.getElementById('serverUrl').disabled = !state.unlocked;
+      document.getElementById('pairCode').disabled = !state.unlocked;
+      document.getElementById('pairBtn').disabled = !state.unlocked;
+      document.getElementById('discoverBtn').disabled = !state.unlocked || !state.paired;
+
+      const summary = document.getElementById('pairedSummary');
+      summary.hidden = !(state.unlocked && state.paired);
+      if (state.unlocked && state.paired) {
+        document.getElementById('summaryServer').textContent = state.serverUrl || '-';
+        document.getElementById('summaryAgent').textContent = state.agentId || '-';
+      }
+      updateStepper();
+    }
+
+    function setBusy(btn, busy, busyLabel, idleLabel) {
+      btn.disabled = busy;
+      btn.setAttribute('aria-busy', String(busy));
+      if (busy) {
+        btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>' + escapeHtml(busyLabel) + '</span>';
+      } else {
+        btn.textContent = idleLabel;
+      }
+    }
+
+    function startRateLimitCountdown(seconds) {
+      if (state.retryTimer) clearInterval(state.retryTimer);
+      state.retryRemaining = Math.max(1, parseInt(seconds, 10) || 60);
+      const pinBtn = document.getElementById('pinBtn');
+      pinBtn.disabled = true;
+      setBanner('pinMsg', t('pinRateLimited', { sec: state.retryRemaining }), 'warn');
+
+      state.retryTimer = setInterval(() => {
+        state.retryRemaining -= 1;
+        if (state.retryRemaining <= 0) {
+          clearInterval(state.retryTimer);
+          state.retryTimer = null;
+          pinBtn.disabled = false;
+          setBanner('pinMsg', t('pinRateLimitedReady'), 'ok');
+        } else {
+          const el = document.getElementById('pinMsg');
+          el.textContent = t('pinRateLimited', { sec: state.retryRemaining });
+        }
+      }, 1000);
+    }
+
+    async function api(path, opts) {
+      const options = opts || {};
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+      if (pin) headers['X-Box-Pin'] = pin;
+
+      let res;
+      try {
+        res = await fetch(path, Object.assign({}, options, { headers }));
+      } catch (networkErr) {
+        const err = new Error(t('offlineBanner'));
+        err.isNetwork = true;
+        throw err;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || ('HTTP ' + res.status));
+        err.status = res.status;
+        err.retryAfter = res.headers.get('Retry-After');
+        throw err;
+      }
+      setOffline(false);
+      return data;
+    }
+
+    function renderSkeletonRows() {
+      const tbody = document.getElementById('printerRows');
+      tbody.innerHTML = [1, 2].map(() => (
+        '<tr>' +
+          '<td><div class="skeleton-line"></div><div class="skeleton-line short"></div></td>' +
+          '<td><div class="skeleton-line"></div></td>' +
+          '<td><div class="skeleton-line"></div></td>' +
+          '<td><div class="skeleton-line"></div></td>' +
+          '<td><div class="skeleton-line"></div></td>' +
+        '</tr>'
+      )).join('');
+    }
+
+    function renderPrintersSection() {
+      const lockedBox = document.getElementById('printersLockedState');
+      const emptyBox = document.getElementById('printersEmptyState');
+      const tableWrap = document.getElementById('printersTableWrap');
+
+      if (!state.unlocked) {
+        lockedBox.hidden = false;
+        emptyBox.hidden = true;
+        tableWrap.hidden = true;
+        return;
+      }
+
+      lockedBox.hidden = true;
+
+      if (state.loadingPrinters) {
+        emptyBox.hidden = true;
+        tableWrap.hidden = false;
+        renderSkeletonRows();
+        return;
+      }
+
+      if (!state.printers.length) {
+        tableWrap.hidden = true;
+        emptyBox.hidden = false;
+        const emptyTitle = document.getElementById('emptyTitle');
+        const emptyDesc = document.getElementById('emptyDesc');
+        const emptyBtn = document.getElementById('emptyDiscoverBtn');
+        if (!state.paired) {
+          emptyTitle.textContent = t('pairFirstTitle');
+          emptyDesc.textContent = t('pairFirstDesc');
+          emptyBtn.hidden = true;
+        } else {
+          emptyTitle.textContent = t('noPrintersTitle');
+          emptyDesc.textContent = t('noPrintersDesc');
+          emptyBtn.hidden = false;
+          emptyBtn.textContent = t('discoverBtn');
+        }
+        return;
+      }
+
+      emptyBox.hidden = true;
+      tableWrap.hidden = false;
+      const tbody = document.getElementById('printerRows');
+      tbody.innerHTML = '';
+
+      state.printers.forEach(p => {
+        const tr = document.createElement('tr');
+        const shared = p.availableToOdoo !== false;
+        const statusKey = p.status === 'online' ? 'statusOnline' : (p.status === 'offline' ? 'statusOffline' : 'statusUnknown');
+        const statusClass = p.status === 'online' ? 'ok' : (p.status === 'offline' ? 'err' : 'warn');
+        const transport = [p.connectionType, p.protocol].filter(Boolean).join(' / ') || '-';
+
+        tr.innerHTML =
+          '<td>' +
+            '<span class="printer-name">' + escapeHtml(p.displayName || p.name || p.id) + '</span>' +
+            '<span class="printer-endpoint mono">' + escapeHtml(p.endpoint || p.id) + '</span>' +
+          '</td>' +
+          '<td data-label="' + escapeHtml(t('colType')) + '"><span class="mono">' + escapeHtml(transport) + '</span></td>' +
+          '<td data-label="' + escapeHtml(t('colStatus')) + '"><span class="pill ' + statusClass + '"><span class="pill-dot" aria-hidden="true"></span>' + escapeHtml(t(statusKey)) + '</span></td>' +
+          '<td data-label="' + escapeHtml(t('colOdoo')) + '"><span class="pill ' + (shared ? 'ok' : '') + '">' + escapeHtml(shared ? t('odooOn') : t('odooOff')) + '</span></td>' +
+          '<td><div class="actions-cell">' +
+            '<button class="secondary btn-sm" type="button" data-share="' + escapeHtml(p.id) + '" data-next="' + (!shared) + '">' + escapeHtml(shared ? t('unshare') : t('share')) + '</button>' +
+            '<button class="btn-sm" type="button" data-test="' + escapeHtml(p.id) + '">' + escapeHtml(t('test')) + '</button>' +
+          '</div></td>';
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-share]').forEach(btn => {
+        btn.onclick = async () => {
+          const idleLabel = btn.textContent;
+          setBusy(btn, true, t('saving'), idleLabel);
+          setBanner('printersMsg', '', 'ok');
+          try {
+            await api('/api/printers/share', {
+              method: 'POST',
+              body: JSON.stringify({ printerId: btn.dataset.share, shared: btn.dataset.next === 'true' })
+            });
+            setBanner('printersMsg', t('shareOk'), 'ok');
+            await refreshStatus();
+          } catch (e) {
+            handleApiError(e, 'printersMsg');
+            setBusy(btn, false, t('saving'), idleLabel);
+          }
+        };
+      });
+
+      tbody.querySelectorAll('[data-test]').forEach(btn => {
+        btn.onclick = async () => {
+          const idleLabel = btn.textContent;
+          setBusy(btn, true, t('testing'), idleLabel);
+          setBanner('printersMsg', '', 'ok');
+          try {
+            await api('/api/printers/test', {
+              method: 'POST',
+              body: JSON.stringify({ printerId: btn.dataset.test })
+            });
+            setBanner('printersMsg', t('testOk'), 'ok');
+          } catch (e) {
+            handleApiError(e, 'printersMsg');
+          } finally {
+            setBusy(btn, false, t('testing'), idleLabel);
+          }
+        };
+      });
+    }
+
+    function handleApiError(err, bannerId) {
+      if (err.isNetwork) {
+        setOffline(true);
+        return;
+      }
+      if (err.status === 429) {
+        state.unlocked = false;
+        syncLockState();
+        renderPrintersSection();
+        startRateLimitCountdown(err.retryAfter);
+        return;
+      }
+      if (err.status === 401) {
+        state.unlocked = false;
+        pin = '';
+        try { sessionStorage.removeItem('yaseir_box_pin'); } catch (_) {}
+        syncLockState();
+        renderPrintersSection();
+        setBanner('pinMsg', t('pinBad'), 'err');
+        return;
+      }
+      setBanner(bannerId, err.message, 'err');
+    }
+
+    async function refreshStatus() {
+      // Never call PIN-protected endpoints before a PIN is entered.
+      if (!pin) {
+        state.unlocked = false;
+        syncLockState();
+        renderPrintersSection();
+        try {
+          const h = await api('/health');
+          document.getElementById('hostInfo').textContent = h.hostname + ' · ' + h.os + '/' + h.arch;
+          state.paired = Boolean(h.paired);
+          updateStatusBadge();
+          updateStepper();
+        } catch (err) {
+          if (err.isNetwork) setOffline(true);
+        }
+        return;
+      }
+
+      state.loadingPrinters = true;
+      if (state.unlocked) renderPrintersSection();
+
+      try {
+        const st = await api('/api/status');
+        state.unlocked = true;
+        state.paired = Boolean(st.paired);
+        state.serverUrl = st.serverUrl || '';
+        state.agentId = st.agentId || '';
+        state.printers = Array.isArray(st.printers) ? st.printers : [];
+        state.loadingPrinters = false;
+
+        document.getElementById('hostInfo').textContent =
+          st.hostname + ' · ' + st.os + '/' + st.arch + (st.version ? ' · v' + st.version : '');
+        if (st.serverUrl && !document.getElementById('serverUrl').value) {
+          document.getElementById('serverUrl').value = st.serverUrl;
+        }
+        setBanner('pinMsg', '', 'ok');
+        updateStatusBadge();
+        syncLockState();
+        renderPrintersSection();
+      } catch (err) {
+        state.loadingPrinters = false;
+        handleApiError(err, 'pinMsg');
+      }
+    }
+
+    async function runDiscover(triggerBtn) {
+      if (!state.unlocked || !state.paired) return;
+      const discoverBtn = document.getElementById('discoverBtn');
+      const btn = triggerBtn || discoverBtn;
+      setBusy(btn, true, t('discovering'), t('discoverBtn'));
+      if (btn !== discoverBtn) discoverBtn.disabled = true;
+      setBanner('printersMsg', '', 'ok');
+      state.loadingPrinters = true;
+      renderPrintersSection();
+
+      try {
+        await api('/api/printers/discover', { method: 'POST', body: '{}' });
+        await refreshStatus();
+        setBanner('printersMsg', t('discoverOk'), 'ok');
+      } catch (e) {
+        state.loadingPrinters = false;
+        renderPrintersSection();
+        handleApiError(e, 'printersMsg');
+      } finally {
+        setBusy(btn, false, t('discovering'), t('discoverBtn'));
+        syncLockState();
+      }
+    }
+
+    document.getElementById('themeBtn').onclick = toggleTheme;
+    document.getElementById('langBtn').onclick = () => {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem('yaseir_box_lang', lang); } catch (_) {}
+      applyLang();
+    };
+    document.getElementById('retryBtn').onclick = () => refreshStatus();
+
+    document.getElementById('pinForm').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const inputVal = document.getElementById('pinInput').value.trim();
+      if (!inputVal) {
+        setBanner('pinMsg', t('pinRequired'), 'err');
+        document.getElementById('pinInput').focus();
+        return;
+      }
+      const btn = document.getElementById('pinBtn');
+      pin = inputVal;
+      try { sessionStorage.setItem('yaseir_box_pin', pin); } catch (_) {}
+      setBanner('pinMsg', '', 'ok');
+      setBusy(btn, true, t('unlocking'), t('unlock'));
+      await refreshStatus();
+      setBusy(btn, false, t('unlocking'), t('unlock'));
+      if (state.retryRemaining > 0) {
+        btn.disabled = true;
+      }
+    };
+
+    document.getElementById('pairForm').onsubmit = async (ev) => {
+      ev.preventDefault();
+      if (!state.unlocked) return;
+      const serverUrl = document.getElementById('serverUrl').value.trim();
+      const pairingCode = document.getElementById('pairCode').value.trim().toUpperCase();
+      if (!serverUrl || pairingCode.length < 4) {
+        setBanner('pairMsg', t('pairFieldsRequired'), 'err');
+        return;
+      }
+      const btn = document.getElementById('pairBtn');
+      setBanner('pairMsg', '', 'ok');
+      setBusy(btn, true, t('pairing'), t('pairBtn'));
+      try {
+        await api('/api/pair', {
+          method: 'POST',
+          body: JSON.stringify({ serverUrl, pairingCode })
+        });
+        setBanner('pairMsg', t('pairOk'), 'ok');
+        setTimeout(() => refreshStatus(), 1500);
+      } catch (e) {
+        handleApiError(e, 'pairMsg');
+      } finally {
+        setBusy(btn, false, t('pairing'), t('pairBtn'));
+      }
+    };
+
+    document.getElementById('discoverBtn').onclick = () => runDiscover(document.getElementById('discoverBtn'));
+    document.getElementById('emptyDiscoverBtn').onclick = () => runDiscover(document.getElementById('emptyDiscoverBtn'));
+
+    applyLang();
+    refreshStatus();
+  </script>
+</body>
+</html>

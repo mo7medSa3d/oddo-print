@@ -1,0 +1,36 @@
+[Unit]
+Description=Yaseir Print Box Agent (Odoo Direct Print Appliance)
+Documentation=https://github.com/yaseir-agent/agent
+After=network-online.target cups.service avahi-daemon.service
+Wants=network-online.target cups.service avahi-daemon.service
+
+[Service]
+Type=simple
+User=yaseir
+Group=yaseir
+SupplementaryGroups=lp dialout
+WorkingDirectory=/var/lib/yaseir
+Environment=YASEIR_BOX_WEB_ADDR=0.0.0.0:8080
+Environment=YASEIR_BOX_PIN_FILE=/var/lib/yaseir/box-pin
+Environment=YASEIR_STORAGE_KEY_FILE=/var/lib/yaseir/storage.key
+EnvironmentFile=-/etc/default/yaseir-agent
+ExecStart=/usr/local/bin/yaseir-agent -config /var/lib/yaseir/config.yaml
+Restart=always
+RestartSec=3
+StartLimitIntervalSec=60
+StartLimitBurst=10
+TimeoutStopSec=30
+
+# Security hardening (compatible with USB /dev/usb/lp* and CUPS lp)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/var/lib/yaseir /dev/usb
+
+[Install]
+WantedBy=multi-user.target

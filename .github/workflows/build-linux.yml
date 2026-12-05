@@ -1,0 +1,80 @@
+name: Build Linux & Raspberry Pi Print Box
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "agent/**"
+      - "packaging/linux-box/**"
+      - ".github/workflows/build-linux.yml"
+  pull_request:
+    paths:
+      - "agent/**"
+      - "packaging/linux-box/**"
+      - ".github/workflows/build-linux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    name: Build & Test Linux (${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            make_target: linux-amd64
+            apt_packages: gcc
+          - arch: arm64
+            make_target: linux-arm64
+            apt_packages: gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.sum
+
+      - name: Install CGO toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ${{ matrix.apt_packages }}
+
+      - name: Vet and test Linux agent (amd64)
+        if: matrix.arch == 'amd64'
+        working-directory: agent
+        run: |
+          go vet ./...
+          go test ./internal/boxweb/... ./internal/storage/... ./internal/printer/... -count=1
+
+      - name: Build Linux ${{ matrix.arch }} release binaries
+        working-directory: agent
+        env:
+          YASEIR_LICENSE_PUBLIC_KEY_B64: ${{ secrets.YASEIR_LICENSE_PUBLIC_KEY_B64 || 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }}
+        run: |
+          make ${{ matrix.make_target }}
+          sha256sum yaseir-agent-linux-${{ matrix.arch }} yaseir-agent-cli-linux-${{ matrix.arch }} > SHA256SUMS-${{ matrix.arch }}.txt
+
+      - name: Package Yaseir Print Box tarball
+        run: |
+          mkdir -p dist/yaseir-box-linux-${{ matrix.arch }}
+          cp packaging/linux-box/* dist/yaseir-box-linux-${{ matrix.arch }}/
+          cp agent/yaseir-agent-linux-${{ matrix.arch }} dist/yaseir-box-linux-${{ matrix.arch }}/
+          cp agent/yaseir-agent-cli-linux-${{ matrix.arch }} dist/yaseir-box-linux-${{ matrix.arch }}/
+          cp agent/SHA256SUMS-${{ matrix.arch }}.txt dist/yaseir-box-linux-${{ matrix.arch }}/
+          chmod +x dist/yaseir-box-linux-${{ matrix.arch }}/*.sh
+          tar -C dist -czf dist/yaseir-box-linux-${{ matrix.arch }}.tar.gz yaseir-box-linux-${{ matrix.arch }}
+
+      - name: Upload Linux Print Box artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: yaseir-box-linux-${{ matrix.arch }}
+          path: dist/yaseir-box-linux-${{ matrix.arch }}.tar.gz
+          retention-days: 30

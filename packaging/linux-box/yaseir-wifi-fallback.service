@@ -1,0 +1,12 @@
+[Unit]
+Description=Yaseir Print Box Wi-Fi Hotspot Fallback
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/yaseir-wifi-fallback.sh
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target
