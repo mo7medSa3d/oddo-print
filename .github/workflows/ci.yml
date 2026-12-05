@@ -105,8 +105,9 @@ jobs:
           # Linux-only helpers under GOOS=windows). A symbol is dead only
           # when it is unused under BOTH linux and windows analysis.
           linux_raw="$(mktemp)"; windows_raw="$(mktemp)"
-          GOOS=linux CGO_ENABLED=1 "$staticcheck" -checks=U1000 ./... >"$linux_raw" 2>&1; linux_status=$?
-          GOOS=windows CGO_ENABLED=0 "$staticcheck" -checks=U1000 ./... >"$windows_raw" 2>&1; windows_status=$?
+          linux_status=0; windows_status=0
+          GOOS=linux CGO_ENABLED=1 "$staticcheck" -checks=U1000 ./... >"$linux_raw" 2>&1 || linux_status=$?
+          GOOS=windows CGO_ENABLED=0 "$staticcheck" -checks=U1000 ./... >"$windows_raw" 2>&1 || windows_status=$?
           for pair in "linux $linux_status $linux_raw" "windows $windows_status $windows_raw"; do
             set -- $pair
             if [ "$2" -gt 1 ]; then
@@ -116,6 +117,8 @@ jobs:
             fi
           done
           normalize() { grep -E '\.go:[0-9]+:[0-9]+:' "$1" | sed -E 's/:[0-9]+: / /' | sort -u || true; }
+          # (|| true above only guards grep finding nothing; pipefail would
+          # otherwise abort the step inside the function.)
           linux_dead="$(mktemp)"; windows_dead="$(mktemp)"; dead_everywhere="$(mktemp)"
           normalize "$linux_raw" > "$linux_dead"
           normalize "$windows_raw" > "$windows_dead"
