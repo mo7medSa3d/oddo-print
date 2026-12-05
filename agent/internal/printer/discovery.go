@@ -1102,23 +1102,6 @@ func ListPrinters(cfg *config.Config, registryPath string) ([]DeviceInfo, error)
 	return RuntimeInventoryPrinters(result.Printers), nil
 }
 
-func endpointHasNetworkAddress(endpoint, networkAddress string) bool {
-	endpoint = strings.TrimSpace(endpoint)
-	networkAddress = strings.TrimSpace(networkAddress)
-	if endpoint == "" || networkAddress == "" {
-		return false
-	}
-	if host, _, err := net.SplitHostPort(endpoint); err == nil {
-		return strings.EqualFold(strings.Trim(host, "[]"), networkAddress)
-	}
-	if strings.Contains(endpoint, "://") {
-		if u, err := url.Parse(endpoint); err == nil && u.Hostname() != "" {
-			return strings.EqualFold(u.Hostname(), networkAddress)
-		}
-	}
-	return false
-}
-
 // A discovered IPP queue is an HTTP resource bound to a specific transport,
 // host and *effective* port. It is not merely the IP address reported by
 // network discovery. Map ipp/http and ipps/https to the same transport only

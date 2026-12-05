@@ -1989,15 +1989,6 @@ func (a *Agent) inFlightCount() int {
 	return len(a.inFlight)
 }
 
-// waitForJobs waits using the same in-flight ownership map that gates
-// dispatch. This avoids spawning an untracked WaitGroup waiter that would
-// itself survive a timeout. The map reaches zero before the job goroutine's
-// final WaitGroup Done, so the caller performs wg.Wait() only after the
-// shutdown gate has stopped all future Add operations.
-func (a *Agent) waitForJobs() bool {
-	return a.waitForJobsFor(shutdownGrace)
-}
-
 func (a *Agent) waitForJobsFor(grace time.Duration) bool {
 	if grace <= 0 {
 		grace = time.Millisecond
@@ -2305,15 +2296,6 @@ func printStatusTransport(facts printer.TransportFacts) string {
 		return protocol + "_usb"
 	}
 	return ""
-}
-
-func (a *Agent) printerStatusPayload() []map[string]interface{} {
-	return a.printerStatusPayloadWithSharing(a.loadLocalPrinterVisibility())
-}
-
-func (a *Agent) printerStatusPayloadWithSharing(snapshot localPrinterVisibilitySnapshot) []map[string]interface{} {
-	rows, _ := a.printerStatusPayloadWithSharingResult(snapshot)
-	return rows
 }
 
 // The returned completeness bit is about whether local operator disablement

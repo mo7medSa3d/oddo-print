@@ -30,12 +30,6 @@ func prepareESCPOSImageForDispatch(ctx context.Context, protocol string, configu
 	return prepareESCPOSImageMode(protocol, configured, doc, true)
 }
 
-// All byte transports share this preparation gate. It runs before a socket,
-// USB handle or physical submission is opened, and never emits a partial image.
-func prepareESCPOSImage(protocol string, g *Geometry, doc Document) ([]byte, error) {
-	return prepareESCPOSImageMode(protocol, g, doc, true)
-}
-
 func prepareESCPOSImageMode(protocol string, g *Geometry, doc Document, enforceFingerprint bool) ([]byte, error) {
 	if !strings.EqualFold(strings.TrimSpace(protocol), "escpos") {
 		return nil, CapabilityMismatchf("image raster output requires explicit ESC/POS transport")

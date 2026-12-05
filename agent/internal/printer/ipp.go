@@ -623,10 +623,6 @@ const (
 	ippFormatPDF = "application/pdf"
 )
 
-func buildIPPPrintJobWithFormat(printerURI string, document []byte, documentFormat string) []byte {
-	return buildIPPPrintJobWithOptions(printerURI, document, documentFormat, nil)
-}
-
 func buildIPPPrintJobWithOptions(printerURI string, document []byte, documentFormat string, options *ippJobOptions) []byte {
 	var buf bytes.Buffer
 	buf.Grow(len(document) + len(printerURI) + len(documentFormat) + 512)
@@ -647,10 +643,6 @@ func buildIPPPrintJobWithOptions(printerURI string, document []byte, documentFor
 	buf.WriteByte(0x03)
 	buf.Write(document)
 	return buf.Bytes()
-}
-
-func buildIPPGetPrinterAttributes(printerURI string) []byte {
-	return buildIPPGetPrinterAttributesRequest(printerURI, [2]byte{0x02, 0x00}, true)
 }
 
 func buildIPPGetPrinterAttributesRequest(printerURI string, version [2]byte, includeMediaColDB bool) []byte {

@@ -99,7 +99,33 @@ jobs:
           if [ ! -x "$staticcheck" ]; then
             go install honnef.co/go/tools/cmd/staticcheck@v0.7.0
           fi
-          "$staticcheck" -checks=U1000 ./...
+          # Platform-neutral printer helpers are consumed by Windows-only
+          # files (pdf_windows.go, spooler_windows.go, usb_windows.go), so a
+          # single-GOOS U1000 scan falsely reports them (and, mirrored, the
+          # Linux-only helpers under GOOS=windows). A symbol is dead only
+          # when it is unused under BOTH linux and windows analysis.
+          linux_raw="$(mktemp)"; windows_raw="$(mktemp)"
+          GOOS=linux CGO_ENABLED=1 "$staticcheck" -checks=U1000 ./... >"$linux_raw" 2>&1; linux_status=$?
+          GOOS=windows CGO_ENABLED=0 "$staticcheck" -checks=U1000 ./... >"$windows_raw" 2>&1; windows_status=$?
+          for pair in "linux $linux_status $linux_raw" "windows $windows_status $windows_raw"; do
+            set -- $pair
+            if [ "$2" -gt 1 ]; then
+              echo "staticcheck ($1) failed to run (exit $2):" >&2
+              cat "$3" >&2
+              exit 1
+            fi
+          done
+          normalize() { grep -E '\.go:[0-9]+:[0-9]+:' "$1" | sed -E 's/:[0-9]+: / /' | sort -u || true; }
+          linux_dead="$(mktemp)"; windows_dead="$(mktemp)"; dead_everywhere="$(mktemp)"
+          normalize "$linux_raw" > "$linux_dead"
+          normalize "$windows_raw" > "$windows_dead"
+          comm -12 "$linux_dead" "$windows_dead" > "$dead_everywhere"
+          if [ -s "$dead_everywhere" ]; then
+            echo 'Dead code unused on every platform (U1000):' >&2
+            cat "$dead_everywhere" >&2
+            exit 1
+          fi
+          echo "No dead code: U1000 findings are platform-specific (linux=$(wc -l < "$linux_dead"), windows=$(wc -l < "$windows_dead"))."
       - name: Save staticcheck cache
         if: github.event_name != 'pull_request' && steps.staticcheck-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
